@@ -103,6 +103,8 @@ main { padding-block: 28px 60px; }
 .btn.primary:hover { filter: brightness(1.07); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.small { padding: 5px 10px; font-size: 13px; }
+#sync-btn { flex: none; }
+#sync-btn.on::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
 
 input[type="text"], input[type="number"], select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
 textarea { width: 100%; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; resize: vertical; }
@@ -253,11 +255,14 @@ footer .wrap { display: grid; gap: 6px; }
       <a href="#prompts" data-nav="prompts">Prompts</a>
       <a href="#learn" data-nav="learn">Words</a>
     </nav>
+    <button class="btn small" type="button" id="sync-btn" hidden aria-expanded="false" aria-controls="sync-panel">Sync</button>
   </div>
 </header>
 
 <main class="gutter">
 <div class="wrap">
+<!-- Filled by sync.js in the installed app only; stays hidden on the Claude page. -->
+<section class="panel" id="sync-panel" hidden style="margin-bottom:22px" aria-live="polite"></section>
 
 <!-- START -->
 <section class="view" id="view-start" data-view="start">
@@ -445,7 +450,12 @@ footer .wrap { display: grid; gap: 6px; }
   const KEY = "steady-start-v1";
   let S = { ready: {}, risk: {}, manual: null, monthly: 200, stock: 0, sc: {}, flags: {}, scTicker: "" };
   try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) S = Object.assign(S, saved); } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // savedAt lets the installed app's sync (sync.js, app build only) tell which device changed last.
+  function save() {
+    S.savedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    window.dispatchEvent(new CustomEvent("steady:save", { detail: JSON.parse(JSON.stringify(S)) }));
+  }
 
   /* ---------- data ---------- */
   const PROFILES = {
@@ -900,6 +910,10 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
   })();
 })();
 </script>
+
+<script>window.STEADY_SYNC = {"url": "https://nknwymhxbecycrjgorhx.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbnd5bWh4YmVjeWNyamdvcmh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjQ2MTAsImV4cCI6MjExMTY0MDYxMH0.qtY0hByAZDmxK5mwDgj7WUn-WbVi6hGcNTHu_W0yttY"};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="sync.js?v=d9575c0f"></script>
 
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

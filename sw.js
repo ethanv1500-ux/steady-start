@@ -1,7 +1,7 @@
 // Steady Start service worker. Version changes whenever the app changes.
-const CACHE = "steady-start-627a75cbc0";
+const CACHE = "steady-start-db2ee272da";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
-const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
