@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A beginner's investing guide: risk quiz, example index-fund mix, stock scorecard and research prompts. Education, not advice.">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1412" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady Start">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* Same small reset the Claude artifact viewer adds around the page. */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<title>Steady Start</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: sticky step bar on top, one view at a time below, a narrow reading column with wider tool panels. */
+:root {
+  --bg: #f3f6f4; --surface: #ffffff; --sunk: #e9efec; --ink: #13201b; --muted: #56675f; --line: #d7e1dc;
+  --accent: #17694f; --accent-ink: #ffffff; --accent-soft: #dff0e8;
+  --good: #2c7a47; --good-soft: #e1f2e6; --warn: #9a6408; --warn-soft: #fbefd9; --bad: #b0352c; --bad-soft: #fae3e0;
+  --c-us: #17694f; --c-intl: #3d6cb3; --c-bond: #b08a2e; --c-stock: #c0592f;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1412; --surface: #151e1b; --sunk: #1b2622; --ink: #e4ede9; --muted: #98aaa2; --line: #29362f;
+  --accent: #52c49c; --accent-ink: #08130f; --accent-soft: #1a3128;
+  --good: #63c587; --good-soft: #17301f; --warn: #e3a944; --warn-soft: #33270f; --bad: #f07d72; --bad-soft: #3a1b18;
+  --c-us: #52c49c; --c-intl: #82a9ea; --c-bond: #dcb85e; --c-stock: #eb8d66; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #151e1b; --sunk: #1b2622; --ink: #e4ede9; --muted: #98aaa2; --line: #29362f;
+  --accent: #52c49c; --accent-ink: #08130f; --accent-soft: #1a3128;
+  --good: #63c587; --good-soft: #17301f; --warn: #e3a944; --warn-soft: #33270f; --bad: #f07d72; --bad-soft: #3a1b18;
+  --c-us: #52c49c; --c-intl: #82a9ea; --c-bond: #dcb85e; --c-stock: #eb8d66; color-scheme: dark; }
+
+[hidden] { display: none !important; }
+html { scroll-padding-top: 80px; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 46px); }
+h2 { font-size: clamp(22px, 3vw, 28px); }
+h3 { font-size: 17px; }
+p { margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono, .tk { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.tk { font-weight: 600; letter-spacing: 0.02em; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; }
+
+/* Top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); flex: none; }
+.brand b { font-family: var(--f-display); font-size: 19px; }
+.mark { width: 26px; height: 26px; flex: none; }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { white-space: nowrap; padding: 7px 11px; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.nav a .n { font-family: var(--f-mono); font-size: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: inline-grid; place-items: center; }
+.nav a:hover { color: var(--ink); background: var(--sunk); }
+.nav a[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
+.nav a[aria-current="page"] .n { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.nav .sep { width: 1px; background: var(--line); margin: 6px 4px; flex: none; }
+
+main { padding-block: 28px 60px; }
+.view { display: grid; gap: 22px; }
+.lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+.head { display: grid; gap: 10px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.panel.sunk { background: var(--sunk); border-color: transparent; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 14px; cursor: pointer; font-weight: 500; text-decoration: none; color: var(--ink); display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+
+input[type="text"], input[type="number"], select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+textarea { width: 100%; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; resize: vertical; }
+label.f { display: grid; gap: 6px; font-weight: 500; font-size: 14px; align-content: start; }
+
+.notice { border-radius: var(--r); padding: 12px 14px; font-size: 14px; display: grid; gap: 4px; }
+.notice.warn { background: var(--warn-soft); }
+.notice.warn b { color: var(--warn); }
+.notice.good { background: var(--good-soft); }
+.notice.good b { color: var(--good); }
+.notice.bad { background: var(--bad-soft); }
+.notice.bad b { color: var(--bad); }
+.notice.info { background: var(--accent-soft); }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.green { color: var(--good); background: var(--good-soft); }
+.pill.yellow { color: var(--warn); background: var(--warn-soft); }
+.pill.red { color: var(--bad); background: var(--bad-soft); }
+.pill.unknown { color: var(--muted); background: var(--sunk); }
+
+/* Start view */
+.hero { display: grid; gap: 16px; padding-block: 6px 8px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+@media (max-width: 760px) and (min-width: 420px) { .steps { grid-template-columns: 1fr 1fr; } }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 8px; align-content: start; text-decoration: none; color: var(--ink); }
+.step:hover { border-color: var(--accent); }
+.step .num { font-family: var(--f-mono); font-size: 12px; color: var(--accent); font-weight: 600; }
+.step p { color: var(--muted); font-size: 14px; }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+.principles div { display: grid; gap: 2px; }
+.principles b { font-size: 14px; }
+.principles span { color: var(--muted); font-size: 14px; }
+
+/* Quiz */
+.q { display: grid; gap: 10px; padding-block: 14px; border-top: 1px solid var(--line); }
+.q:first-of-type { border-top: 0; padding-top: 0; }
+.q legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.q fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+.opt span { display: block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: var(--surface); }
+.opt input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 500; }
+.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt:hover span { border-color: var(--muted); }
+.qhint { font-size: 13px; color: var(--muted); }
+.progress { height: 6px; background: var(--sunk); border-radius: 99px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+
+/* Risk dial */
+.dial { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.dial button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 8px 4px; cursor: pointer; display: grid; gap: 2px; text-align: center; }
+.dial button .d { font-family: var(--f-mono); font-weight: 600; font-size: 15px; }
+.dial button .l { font-size: 11.5px; color: var(--muted); }
+.dial button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.dial button.on .l { color: var(--accent-ink); opacity: .85; }
+.dial button.quiz::after { content: "your quiz"; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.result-big { display: grid; gap: 6px; }
+.result-big .score { font-family: var(--f-display); font-size: 40px; line-height: 1; }
+
+/* Mix */
+.bar { display: flex; height: 38px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.bar div { display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; font-family: var(--f-mono); min-width: 0; overflow: hidden; white-space: nowrap; }
+.bar div span { color: var(--bg); mix-blend-mode: normal; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.fund { display: grid; gap: 8px; align-content: start; }
+.fund .top-line { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.fund dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.fund dt { color: var(--muted); }
+.fund dd { margin: 0; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.kv { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+
+/* Scorecard */
+.sc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding-block: 12px; border-top: 1px solid var(--line); align-items: center; }
+.sc-row:first-child { border-top: 0; }
+.sc-row .t b { display: block; font-size: 14px; }
+.sc-row .t span { font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 6px 12px; cursor: pointer; font-family: var(--f-mono); font-weight: 600; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 560px) { .sc-row { grid-template-columns: 1fr; } }
+.checks { display: grid; gap: 8px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.checks input { margin-top: 3px; accent-color: var(--bad); }
+.tally { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tally .big { font-family: var(--f-display); font-size: 44px; line-height: 1; }
+
+/* Research */
+.tabs { display: inline-flex; background: var(--sunk); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.tabs button { border: 0; background: transparent; padding: 7px 12px; border-radius: 7px; cursor: pointer; font-weight: 500; color: var(--muted); }
+.tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.out { display: grid; gap: 14px; }
+.out .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.verdict { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.verdict .word { font-family: var(--f-display); font-size: 26px; }
+.sclist { display: grid; gap: 8px; }
+.sclist div { display: grid; grid-template-columns: 150px auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; }
+@media (max-width: 560px) { .sclist div { grid-template-columns: 1fr; gap: 4px; } }
+ul.clean { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.headline div { background: var(--sunk); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; }
+.headline .v { font-family: var(--f-mono); font-weight: 600; }
+.headline .b { font-size: 12px; color: var(--muted); }
+.thinking { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.thinking i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.raw { white-space: pre-wrap; font-family: var(--f-mono); font-size: 12px; max-height: 220px; overflow: auto; background: var(--sunk); padding: 10px; border-radius: 8px; }
+
+/* Prompts */
+.prompt { display: grid; gap: 10px; }
+.prompt textarea { min-height: 180px; background: var(--sunk); border-color: transparent; }
+details.prompt-d > summary { cursor: pointer; font-weight: 500; color: var(--accent); }
+
+/* Glossary */
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; margin: 0; }
+.gloss div { display: grid; gap: 2px; padding-block: 10px; border-top: 1px solid var(--line); }
+.gloss dt { font-weight: 600; }
+.gloss dd { margin: 0; color: var(--muted); font-size: 14px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 13px; }
+footer .wrap { display: grid; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="top gutter">
+  <div class="wrap">
+    <a class="brand" href="#start" aria-label="Steady Start home">
+      <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="var(--accent)"/><path d="M6 18 L10.5 13.5 L14 16 L20 8.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Steady Start</b>
+    </a>
+    <nav class="nav" aria-label="Steps">
+      <a href="#profile" data-nav="profile"><span class="n">1</span>Your profile</a>
+      <a href="#mix" data-nav="mix"><span class="n">2</span>Fund mix</a>
+      <a href="#stocks" data-nav="stocks"><span class="n">3</span>Picking stocks</a>
+      <a href="#research" data-nav="research"><span class="n">4</span>Research</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="#prompts" data-nav="prompts">Prompts</a>
+      <a href="#learn" data-nav="learn">Words</a>
+    </nav>
+  </div>
+</header>
+
+<main class="gutter">
+<div class="wrap">
+
+<!-- START -->
+<section class="view" id="view-start" data-view="start">
+  <div class="hero">
+    <span class="eyebrow">A practice guide for first-time investors</span>
+    <h1>Learn to invest the boring way, <em>which is the way that works.</em></h1>
+    <p class="lede">Answer a few questions about your money and your nerves. See the kind of index-fund mix people with your profile usually study. Learn how to check a company before you ever own one. Then ask Claude to do the research with you.</p>
+    <div class="row"><a class="btn primary" href="#profile">Start with 9 questions</a><a class="btn" href="#research">Skip to research</a></div>
+  </div>
+  <div class="steps">
+    <a class="step" href="#profile"><span class="num">STEP 1</span><h3>Are you ready, and how much risk?</h3><p>Three readiness checks, then six questions that place you on a 1 to 5 risk scale.</p></a>
+    <a class="step" href="#mix"><span class="num">STEP 2</span><h3>Your fund mix</h3><p>An example mix of three low-cost index funds for your profile, in dollars for your monthly amount.</p></a>
+    <a class="step" href="#stocks"><span class="num">STEP 3</span><h3>Picking stocks, carefully</h3><p>The rules and the 20-point scorecard for single companies. Optional, and kept small.</p></a>
+    <a class="step" href="#research"><span class="num">STEP 4</span><h3>Research with Claude</h3><p>Health-check a company, look up an ETF, or find names to study by theme.</p></a>
+  </div>
+  <div class="panel sunk">
+    <h3>The ideas this guide is built on</h3>
+    <div class="principles">
+      <div><b>The index fund does the heavy lifting.</b><span>A total-market fund owns every future winner automatically. Most single stocks trail it over time.</span></div>
+      <div><b>The default decision is no trade.</b><span>Put money in on a fixed day, then leave it alone. Guessing the market costs more than it earns.</span></div>
+      <div><b>Fees are the one sure thing.</b><span>A 1% fee takes about a quarter of your money over 30 years. The funds here cost under 0.1%.</span></div>
+      <div><b>Price is not value.</b><span>A falling price is not a reason to sell, and a rising one is not a reason to buy. The business is what you own.</span></div>
+    </div>
+  </div>
+  <div class="notice warn"><b>This is education, not financial advice.</b><span>Steady Start does not know your full situation, is not a licensed advisor, and cannot place trades. Examples are examples. You make every decision.</span></div>
+</section>
+
+<!-- PROFILE -->
+<section class="view" id="view-profile" data-view="profile" hidden>
+  <div class="head"><span class="eyebrow">Step 1</span><h2>Are you ready, and how much risk fits you?</h2><p class="lede">Readiness comes first: investing while you carry 20% card debt or have no cushion tends to lose. Then six questions about time and temperament. Your answers stay in this browser.</p></div>
+  <div class="progress" aria-hidden="true"><i id="quiz-progress"></i></div>
+  <div class="grid2" style="align-items:start">
+    <div class="panel" id="quiz-ready"><span class="eyebrow">Readiness</span></div>
+    <div class="panel" id="quiz-risk"><span class="eyebrow">Risk and temperament</span></div>
+  </div>
+  <div class="panel" id="profile-result" aria-live="polite"></div>
+</section>
+
+<!-- MIX -->
+<section class="view" id="view-mix" data-view="mix" hidden>
+  <div class="head"><span class="eyebrow">Step 2</span><h2>An example fund mix for your profile</h2><p class="lede">Three broad, low-cost funds cover almost everything: US stocks, the rest of the world's stocks, and US bonds. The split between them is the main risk dial you control.</p></div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><b>Risk profile</b><span class="small muted" id="mix-source"></span></div>
+    <div class="dial" id="mix-dial" role="group" aria-label="Risk profile"></div>
+    <div class="grid2">
+      <label class="f" for="mix-monthly">Amount you plan to put in each month ($)<input type="number" id="mix-monthly" min="0" step="25" value="200"></label>
+      <label class="f" for="mix-stock">Single-stock slice: <span id="mix-stock-label" class="mono"></span><input type="range" id="mix-stock" min="0" max="20" step="1" value="0"><span class="small muted" id="mix-stock-hint"></span></label>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="bar" id="mix-bar" role="img"></div>
+    <div class="tablewrap"><table id="mix-table"><thead><tr><th>Fund</th><th>What it is</th><th class="num">Share</th><th class="num">Per month</th><th class="num">Fee / yr on $10k</th></tr></thead><tbody></tbody></table></div>
+    <div id="mix-bad" class="notice warn"></div>
+  </div>
+  <div class="grid3" id="fund-cards"></div>
+  <div class="panel sunk small">
+    <b>Before you copy this</b>
+    <ul class="clean">
+      <li>These tickers are Vanguard funds. Same-job funds from other companies (ITOT or SCHB, IXUS, AGG) are just as good. The fee matters more than the brand.</li>
+      <li>Fees shown are from early 2025. Check each fund's page for today's number.</li>
+      <li>VTI already holds Apple, Nvidia, Microsoft and about 3,500 other US companies. Adding VOO or QQQ on top adds overlap, not diversification.</li>
+      <li>Rebalance with new money: when one part drifts more than 5 points from its target, send the next deposit to the part that is behind.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- STOCKS -->
+<section class="view" id="view-stocks" data-view="stocks" hidden>
+  <div class="head"><span class="eyebrow">Step 3</span><h2>Picking single stocks, carefully</h2><p class="lede">This part is optional. From 1926 to 2016, about 4% of US stocks created all of the stock market's net gains, and more than half did worse than Treasury bills. A small, rule-bound stock slice is a way to learn without betting the plan.</p></div>
+  <div id="stocks-room"></div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>The screen: can you even consider it?</h3>
+      <ul class="clean">
+        <li>Listed on the NYSE or Nasdaq, US or foreign.</li>
+        <li>Company worth at least <span class="mono">$2B</span> (market cap).</li>
+        <li>At least <span class="mono">1M</span> shares traded on an average day.</li>
+        <li>Price of at least <span class="mono">$5</span> a share.</li>
+        <li>Public for at least 12 months. No SPACs, no pre-revenue stories.</li>
+      </ul>
+      <p class="small muted">Why: small, thinly traded or brand-new stocks swing harder and are easier to hype. You give up some lottery tickets in exchange for fewer disasters.</p>
+    </div>
+    <div class="panel">
+      <h3>House rules for the stock slice</h3>
+      <ul class="clean">
+        <li>No single stock above <span class="mono">5%</span> of everything you own.</li>
+        <li>At most <span class="mono">6</span> stocks, and at most <span class="mono">2</span> new ones a month.</li>
+        <li>Write down why you bought it, and what would prove you wrong, before you buy.</li>
+        <li>A price drop is not a reason to sell. A broken reason is.</li>
+        <li>Down <span class="mono">35%</span> from your cost? Re-run the health check before doing anything.</li>
+        <li>Every month, compare each stock with the same dollars in VTI. Be honest about it.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel" id="scorecard">
+    <div class="row" style="justify-content:space-between">
+      <h3>The 20-point scorecard</h3>
+      <label class="f" for="sc-ticker" style="grid-auto-flow:column;align-items:center">Company <input type="text" id="sc-ticker" placeholder="Ticker, e.g. MSFT" maxlength="12" style="width:150px"></label>
+    </div>
+    <p class="small muted">Score each test 0, 1 or 2 after you have read the company's latest results (or after the Research step). This is how the discovery skill scores names too.</p>
+    <div id="sc-rows"></div>
+    <h3 style="margin-top:6px">Red flags (any one is an automatic pass)</h3>
+    <div class="checks" id="sc-flags"></div>
+    <div class="panel sunk"><div class="tally" id="sc-tally" aria-live="polite"></div></div>
+    <div class="row"><button class="btn small" id="sc-reset" type="button">Clear scorecard</button><a class="btn small" href="#research" id="sc-research">Research this company</a></div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="view" id="view-research" data-view="research" hidden>
+  <div class="head"><span class="eyebrow">Step 4</span><h2>Research with Claude</h2><p class="lede">Claude runs the same checklists a careful analyst would, and explains the result in plain words. Use it to learn what to look at, then check the numbers yourself.</p></div>
+  <div class="panel">
+    <div class="tabs" role="tablist" id="r-kind">
+      <button type="button" data-kind="stock" class="on" role="tab">Check a company</button>
+      <button type="button" data-kind="etf" role="tab">Look up an ETF</button>
+      <button type="button" data-kind="ideas" role="tab">Find names to study</button>
+    </div>
+    <div class="row" id="r-inputs">
+      <label class="f" for="r-ticker" id="r-ticker-l">Ticker<input type="text" id="r-ticker" maxlength="10" placeholder="e.g. COST" style="width:160px;text-transform:uppercase"></label>
+      <label class="f" for="r-theme" id="r-theme-l" hidden>Theme or industry<input type="text" id="r-theme" maxlength="80" placeholder="e.g. power for data centers" style="width:280px"></label>
+      <label class="f" for="r-mode" id="r-mode-l">Depth<select id="r-mode"><option value="quick">Quick look</option><option value="full">Full health check</option></select></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" type="button" id="r-run" hidden>Research here</button>
+      <button class="btn" type="button" id="r-stop" hidden>Stop</button>
+      <button class="btn" type="button" id="r-copy">Copy prompt for a Claude chat</button>
+      <a class="btn" id="r-open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+      <span class="small muted" id="r-copy-msg" aria-live="polite"></span>
+    </div>
+    <div class="notice info small" id="r-note"><span><b>Two ways to run it.</b> “Research here” asks Claude from this page, using your Claude account. It cannot browse, so its numbers come from memory and may be out of date; every one is marked. For live numbers, copy the prompt into a Claude chat with web search turned on.</span></div>
+  </div>
+  <div class="out" id="r-out" aria-live="polite"></div>
+</section>
+
+<!-- PROMPTS -->
+<section class="view" id="view-prompts" data-view="prompts" hidden>
+  <div class="head"><span class="eyebrow">Prompt library</span><h2>The research prompts, ready to paste</h2><p class="lede">Each prompt is a full method, written so Claude acts like a careful analyst and a patient teacher. Paste one into a Claude chat with web search on, and replace the parts in [brackets]. The same methods ship as Claude Code skills.</p></div>
+  <div id="prompt-list" class="grid2" style="align-items:start"></div>
+</section>
+
+<!-- LEARN -->
+<section class="view" id="view-learn" data-view="learn" hidden>
+  <div class="head"><span class="eyebrow">Words</span><h2>The words, in plain English</h2><p class="lede">Everything this guide uses, one line each.</p></div>
+  <dl class="gloss" id="gloss"></dl>
+</section>
+
+</div>
+</main>
+
+<footer class="gutter"><div class="wrap">
+  <b>Steady Start is for learning. It is not financial advice, and it cannot buy or sell anything.</b>
+  <span>Past results do not predict future ones. Examples are rules of thumb from index-fund and target-date practice, not recommendations for you. Check every number against the company's filings or the fund's own page before you act on it.</span>
+</div></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- tiny helpers ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+    return el;
+  }
+  // Optional parts are written as null/false; drop them instead of printing "null".
+  const clean = a => a.flat(Infinity).filter(x => x != null && x !== false);
+  const _append = Element.prototype.append, _replace = Element.prototype.replaceChildren;
+  Element.prototype.append = function (...a) { return _append.apply(this, clean(a)); };
+  Element.prototype.replaceChildren = function (...a) { return _replace.apply(this, clean(a)); };
+  const money = n => "$" + Math.round(n).toLocaleString("en-US");
+  const str = v => (v == null ? "" : String(v));
+  const arr = v => (Array.isArray(v) ? v : []);
+
+  const KEY = "steady-start-v1";
+  let S = { ready: {}, risk: {}, manual: null, monthly: 200, stock: 0, sc: {}, flags: {}, scTicker: "" };
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) S = Object.assign(S, saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---------- data ---------- */
+  const PROFILES = {
+    1: { name: "Conservative", split: "30 / 70", mix: { VTI: 20, VXUS: 10, BND: 70 }, maxStock: 0, worst: 15,
+         blurb: "Mostly bonds. Smaller swings, slower growth. Fits money you need in a few years or a low tolerance for drops." },
+    2: { name: "Cautious", split: "50 / 50", mix: { VTI: 35, VXUS: 15, BND: 50 }, maxStock: 0,  worst: 22,
+         blurb: "Half stocks, half bonds. Real growth with a cushion that softens the bad years." },
+    3: { name: "Balanced", split: "70 / 30", mix: { VTI: 50, VXUS: 20, BND: 30 }, maxStock: 5, worst: 32,
+         blurb: "Mostly stocks with a bond cushion. The classic middle path for a 5 to 10 year horizon." },
+    4: { name: "Growth", split: "90 / 10", mix: { VTI: 60, VXUS: 30, BND: 10 }, maxStock: 10, worst: 43,
+         blurb: "Nearly all stocks. Built for 10+ years and for someone who has held on through a drop before." },
+    5: { name: "Aggressive", split: "100 / 0", mix: { VTI: 70, VXUS: 30 }, maxStock: 20, worst: 50,
+         blurb: "All stocks. The highest long-run growth and the deepest drops. Only for long horizons and steady nerves." }
+  };
+  const FUNDS = {
+    VTI:  { name: "Total US stock market", color: "var(--c-us)", er: 0.03, holds: "About 3,500 US companies, large and small", role: "Core: US stocks", twins: "ITOT, SCHB" },
+    VXUS: { name: "Total international stocks", color: "var(--c-intl)", er: 0.05, holds: "About 8,500 companies outside the US, rich and emerging countries", role: "Core: rest of the world", twins: "IXUS" },
+    BND:  { name: "Total US bond market", color: "var(--c-bond)", er: 0.03, holds: "About 11,000 US government and company bonds", role: "Cushion: steadier, lower return", twins: "AGG, SCHZ" },
+    STOCKS: { name: "Single stocks you research", color: "var(--c-stock)", er: 0, holds: "Up to 6 companies that pass the screen and scorecard", role: "Optional: where you learn", twins: "" }
+  };
+
+  const READY = [
+    { id: "ef", q: "Do you have 3 to 6 months of essential costs saved somewhere you can reach in a day?",
+      opts: [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]] },
+    { id: "debt", q: "Do you have debt above about 8% interest, like a credit card balance?",
+      opts: [["no", "No"], ["yes", "Yes"]] },
+    { id: "match", q: "Does your job offer a retirement match that you are not fully taking?",
+      opts: [["taken", "I take all of it"], ["missing", "I'm not taking all of it"], ["none", "No match / not sure"]] }
+  ];
+  const RISK = [
+    { id: "H", q: "When will you need most of this money?", opts: ["Under 3 years", "3 to 5 years", "5 to 10 years", "10 to 20 years", "20+ years"] },
+    { id: "D", q: "A bad year turns your $10,000 into $7,000. What do you do?", opts: ["Sell everything", "Sell some", "Wait, but nervous", "Wait calmly", "Buy more"] },
+    { id: "G", q: "Which matters more to you?", opts: ["Never losing money", "Mostly safety", "A balance", "Mostly growth", "Most growth, big swings are fine"] },
+    { id: "I", q: "How steady is your income?", opts: ["None or unstable", "Shaky", "OK", "Steady", "Very steady, plus savings"] },
+    { id: "E", q: "How much investing have you done?", opts: ["None", "A little", "Some", "Several years", "Many years, held through a crash"] },
+    { id: "L", q: "If this money fell by half, how much would your life change?", opts: ["Badly", "A lot", "Some", "A little", "Not at all"] }
+  ];
+
+  /* ---------- scoring ---------- */
+  function computeProfile() {
+    const a = S.risk;
+    const ids = RISK.map(r => r.id);
+    if (!ids.every(id => a[id])) return null;
+    if (a.H === 1) return { stop: true };
+    let s = Math.round((a.D + a.G + a.I + a.E + a.L) / 5);
+    const notes = [];
+    if (a.H === 2 && s > 2) { s = 2; notes.push("A 3 to 5 year horizon caps the profile at 2: there is less time to recover from a drop."); }
+    if (a.H === 3 && s > 3) { s = 3; notes.push("A 5 to 10 year horizon caps the profile at 3."); }
+    if (a.D === 1 && s > 2) { s = 2; notes.push("You said you would sell everything after a 30% drop. A plan you would abandon in a crash is the wrong plan, so the profile is capped at 2."); }
+    if (a.G >= 4 && a.D <= 2) notes.push("Your answers pull two ways: you want growth, but a drop would make you sell. The lower setting wins; growth only counts if you stay in.");
+    return { score: Math.max(1, Math.min(5, s)), notes };
+  }
+  function activeProfile() {
+    const p = computeProfile();
+    if (S.manual) return { score: S.manual, fromQuiz: p && !p.stop && p.score === S.manual, quiz: p };
+    if (p && !p.stop) return { score: p.score, fromQuiz: true, quiz: p };
+    return { score: 3, fromQuiz: false, example: true, quiz: p };
+  }
+
+  /* ---------- router ---------- */
+  const VIEWS = ["start", "profile", "mix", "stocks", "research", "prompts", "learn"];
+  function route() {
+    const v = (location.hash || "#start").slice(1);
+    const view = VIEWS.includes(v) ? v : "start";
+    $$("[data-view]").forEach(s => { s.hidden = s.dataset.view !== view; });
+    $$("[data-nav]").forEach(a => { if (a.dataset.nav === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const cur = $(`[data-nav="${view}"]`); if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (view === "mix") renderMix();
+    if (view === "stocks") renderStocksRoom();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- quiz ---------- */
+  function radioGroup(name, opts, current, onPick) {
+    return h("div", { class: "opts" }, opts.map(([val, label], i) => {
+      const id = `${name}-${i}`;
+      return h("label", { class: "opt", for: id },
+        h("input", { type: "radio", name, id, value: String(val), checked: String(current) === String(val), onchange: () => onPick(val) }),
+        h("span", { text: label }));
+    }));
+  }
+  function renderQuiz() {
+    const ready = $("#quiz-ready"), risk = $("#quiz-risk");
+    READY.forEach(r => ready.append(h("div", { class: "q" }, h("fieldset", null, h("legend", { text: r.q }),
+      radioGroup("r-" + r.id, r.opts, S.ready[r.id], v => { S.ready[r.id] = v; save(); afterQuiz(); })))));
+    RISK.forEach(r => risk.append(h("div", { class: "q" }, h("fieldset", null, h("legend", { text: r.q }),
+      radioGroup("k-" + r.id, r.opts.map((l, i) => [i + 1, l]), S.risk[r.id], v => { S.risk[r.id] = Number(v); S.manual = null; save(); afterQuiz(); })))));
+    risk.append(h("div", { class: "row" }, h("button", { class: "btn small", type: "button", text: "Clear my answers", onclick: () => {
+      S.ready = {}; S.risk = {}; S.manual = null; save(); $$("#view-profile input[type=radio]").forEach(i => { i.checked = false; }); afterQuiz();
+    } })));
+    afterQuiz();
+  }
+  function readinessNotes() {
+    const out = [];
+    if (S.ready.debt === "yes") out.push(["bad", "Pay down high-interest debt first.", "Paying off a 20% card is a guaranteed 20% return. No investment reliably beats that."]);
+    if (S.ready.ef === "no") out.push(["bad", "Build an emergency fund first.", "Keep 3 to 6 months of costs in a high-yield savings account. Without it, a surprise bill can force you to sell at the worst time."]);
+    if (S.ready.ef === "partly") out.push(["warn", "Keep building the emergency fund alongside.", "Many people split new money between savings and investing until the cushion is full."]);
+    if (S.ready.match === "missing") out.push(["warn", "Take the full retirement match first.", "A match is often an instant 50% to 100% return on that money. Most guides put it before anything here."]);
+    if (S.ready.ef === "yes" && S.ready.debt === "no" && S.ready.match && S.ready.match !== "missing") out.push(["good", "Your foundations look solid.", "Cushion in place, no expensive debt, and no free match left on the table."]);
+    return out;
+  }
+  function afterQuiz() {
+    const total = READY.length + RISK.length;
+    const done = READY.filter(r => S.ready[r.id]).length + RISK.filter(r => S.risk[r.id]).length;
+    $("#quiz-progress").style.width = (done / total * 100) + "%";
+    const box = $("#profile-result"); box.replaceChildren();
+    const notes = readinessNotes();
+    if (notes.length) box.append(h("div", { class: "grid2" }, notes.map(([k, b, t]) => h("div", { class: "notice " + k }, h("b", { text: b }), h("span", { text: t })))));
+    const p = computeProfile();
+    if (!p) {
+      box.append(h("div", { class: "result-big" }, h("span", { class: "eyebrow", text: "Your profile" }),
+        h("p", { class: "muted", text: `Answer the ${RISK.length - RISK.filter(r => S.risk[r.id]).length} remaining risk questions to see your profile.` })));
+      return;
+    }
+    if (p.stop) {
+      box.append(h("div", { class: "notice warn" }, h("b", { text: "Money you need in under 3 years usually doesn't belong in stocks." }),
+        h("span", { text: "Stocks can fall 30% to 50% and take years to come back. For short-term money, people usually use high-yield savings, CDs or Treasury bills. If you have other money with a longer horizon, answer the first question for that money instead." })));
+      return;
+    }
+    const P = PROFILES[p.score];
+    box.append(
+      h("div", { class: "grid2", style: "align-items:center" },
+        h("div", { class: "result-big" }, h("span", { class: "eyebrow", text: "Your profile" }),
+          h("div", { class: "row" }, h("span", { class: "score", text: `${p.score} · ${P.name}` })),
+          h("p", { text: P.blurb }),
+          h("p", { class: "muted small", text: `Stocks / bonds: ${P.split}. In a year like 2008, a mix like this fell roughly ${P.worst}%.` })),
+        h("div", { class: "dial", "aria-hidden": "true" }, [1, 2, 3, 4, 5].map(n => h("button", { type: "button", tabindex: "-1", class: n === p.score ? "on" : "" }, h("span", { class: "d", text: n }), h("span", { class: "l", text: PROFILES[n].name }))))),
+      p.notes.length ? h("div", { class: "notice info small" }, p.notes.map(n => h("span", { text: n }))) : null,
+      h("div", { class: "row" }, h("a", { class: "btn primary", href: "#mix", text: "See the example fund mix" }), h("span", { class: "small muted", text: "Re-take this when life changes: a new job, a house, kids, or 5 years closer to the goal." }))
+    );
+  }
+
+  /* ---------- mix ---------- */
+  function renderMix() {
+    const ap = activeProfile(), P = PROFILES[ap.score];
+    const quizScore = ap.quiz && !ap.quiz.stop ? ap.quiz.score : null;
+    $("#mix-source").textContent = ap.example ? "Example: take the quiz to set yours" : (ap.fromQuiz ? "From your quiz" : "Chosen by you" + (quizScore ? ` (quiz said ${quizScore})` : ""));
+    const dial = $("#mix-dial"); dial.replaceChildren();
+    [1, 2, 3, 4, 5].forEach(n => dial.append(h("button", { type: "button", class: (n === ap.score ? "on " : "") + (n === quizScore ? "quiz" : ""), "aria-pressed": String(n === ap.score),
+      onclick: () => { S.manual = n === quizScore ? null : n; S.stock = Math.min(S.stock, PROFILES[n].maxStock); save(); renderMix(); } },
+      h("span", { class: "d", text: n }), h("span", { class: "l", text: PROFILES[n].name }))));
+
+    const range = $("#mix-stock"); range.max = P.maxStock; range.disabled = P.maxStock === 0;
+    S.stock = Math.min(S.stock, P.maxStock); range.value = S.stock;
+    $("#mix-stock-label").textContent = S.stock + "%";
+    $("#mix-stock-hint").textContent = P.maxStock === 0 ? "This profile keeps single stocks at 0%." : `Up to ${P.maxStock}% for this profile. It comes out of the VTI share.`;
+    $("#mix-monthly").value = S.monthly;
+
+    const mix = Object.assign({}, P.mix);
+    if (S.stock > 0) { mix.VTI -= S.stock; mix.STOCKS = S.stock; }
+    const bar = $("#mix-bar"); bar.replaceChildren();
+    bar.setAttribute("aria-label", Object.entries(mix).map(([k, v]) => `${k === "STOCKS" ? "Stocks" : k} ${v}%`).join(", "));
+    Object.entries(mix).forEach(([k, v]) => bar.append(h("div", { style: `flex:${v};background:${FUNDS[k].color}`, title: `${k} ${v}%` }, v >= 8 ? h("span", { text: `${k === "STOCKS" ? "Stocks" : k} ${v}%` }) : null)));
+
+    const tb = $("#mix-table tbody"); tb.replaceChildren();
+    let blended = 0;
+    Object.entries(mix).forEach(([k, v]) => {
+      const F = FUNDS[k]; blended += F.er * v / 100;
+      tb.append(h("tr", null,
+        h("td", null, h("span", { class: "row", style: "gap:8px;flex-wrap:nowrap" }, h("i", { class: "legend-dot", style: `background:${F.color}` }), h("span", { class: "tk", text: k === "STOCKS" ? "Stocks" : k }))),
+        h("td", { text: F.name }),
+        h("td", { class: "num", text: v + "%" }),
+        h("td", { class: "num", text: money(S.monthly * v / 100) }),
+        h("td", { class: "num", text: k === "STOCKS" ? "none" : "$" + (F.er * 100).toFixed(0) })));
+    });
+    tb.append(h("tr", null, h("td", null, h("b", { text: "Total" })), h("td", { class: "muted", text: "Blended fee, about $" + (blended * 100).toFixed(0) + " a year per $10,000" }), h("td", { class: "num", text: "100%" }), h("td", { class: "num", text: money(S.monthly) }), h("td")));
+
+    const yearAmt = S.monthly * 12;
+    const bad = $("#mix-bad"); bad.replaceChildren(
+      h("b", { text: `What a bad year could feel like: about −${P.worst}%.` }),
+      h("span", { text: `After a year of ${money(S.monthly)} a month (${money(yearAmt)} in), a 2008-style crash could show about ${money(yearAmt * (1 - P.worst / 100))}. Historically these mixes recovered within a few years for people who kept adding money. History, not a forecast.` }));
+
+    const cards = $("#fund-cards"); cards.replaceChildren();
+    Object.keys(mix).forEach(k => {
+      const F = FUNDS[k];
+      cards.append(h("div", { class: "panel fund" },
+        h("div", { class: "top-line" }, h("i", { class: "legend-dot", style: `background:${F.color}` }), h("span", { class: "tk", style: "font-size:18px", text: k === "STOCKS" ? "Stocks" : k }), h("span", { class: "muted small", text: F.role })),
+        h("b", { text: F.name }),
+        h("dl", null,
+          h("dt", { text: "Holds" }), h("dd", { text: F.holds }),
+          k === "STOCKS" ? null : [h("dt", { text: "Fee" }), h("dd", { class: "mono", text: F.er.toFixed(2) + "% a year" })],
+          F.twins ? [h("dt", { text: "Twins" }), h("dd", { class: "mono", text: F.twins })] : null),
+        k === "STOCKS" ? h("a", { class: "btn small", href: "#stocks", text: "Rules for this slice" })
+          : h("button", { class: "btn small", type: "button", text: `Look up ${k} with Claude`, onclick: () => goResearch("etf", k) })));
+    });
+  }
+  $("#mix-monthly").addEventListener("input", e => { S.monthly = Math.max(0, Number(e.target.value) || 0); save(); renderMix(); });
+  $("#mix-stock").addEventListener("input", e => { S.stock = Number(e.target.value) || 0; save(); renderMix(); });
+
+  /* ---------- stocks + scorecard ---------- */
+  const SC = [
+    ["Revenue growth", "2: over 25% a year and speeding up · 0: under 10% or shrinking"],
+    ["Proof of demand", "2: signed backlog growing faster than sales · 0: only a “pipeline”"],
+    ["Gross margin", "2: over 40% and rising · 0: under 20% or negative"],
+    ["Cash", "2: positive free cash flow · 0: under 18 months of cash left"],
+    ["Moat", "2: clear edge (patents, switching costs, scale, network) · 0: none"],
+    ["Room to grow", "2: could be 5 to 10 times bigger · 0: market mostly captured"],
+    ["Management", "2: owner-operator, meets its own guidance · 0: missed or cut guidance"],
+    ["Dilution", "2: share count flat or falling · 0: up more than 10% a year"],
+    ["Price vs growth", "2: reasonable for its growth, not at its 12-month high · 0: priced for perfection"],
+    ["Fit", "2: adds something your index funds and picks don't · 0: same bet you already own"]
+  ];
+  const FLAGS = [
+    "No revenue yet, or sales tiny next to the company's value while it loses money",
+    "“Going concern” warning, or keeps selling new shares at a discount",
+    "Cut its own guidance twice in 12 months",
+    "Most of the buzz comes from social media or “next Nvidia” headlines, not its filings",
+    "One customer is over half of sales with no long-term contract"
+  ];
+  function renderScorecard() {
+    const rows = $("#sc-rows"); rows.replaceChildren();
+    SC.forEach(([t, hint], i) => rows.append(h("div", { class: "sc-row" },
+      h("div", { class: "t" }, h("b", { text: `${i + 1}. ${t}` }), h("span", { text: hint })),
+      h("div", { class: "seg", role: "group", "aria-label": t }, [0, 1, 2].map(n => h("button", { type: "button", class: S.sc[i] === n ? "on" : "", "aria-pressed": String(S.sc[i] === n), text: n,
+        onclick: () => { S.sc[i] = S.sc[i] === n ? undefined : n; save(); renderScorecard(); } }))))));
+    const fl = $("#sc-flags"); fl.replaceChildren();
+    FLAGS.forEach((t, i) => fl.append(h("label", { for: "flag-" + i }, h("input", { type: "checkbox", id: "flag-" + i, checked: !!S.flags[i], onchange: e => { S.flags[i] = e.target.checked; save(); renderScorecard(); } }), h("span", { text: t }))));
+    const scored = SC.map((_, i) => S.sc[i]).filter(v => v != null);
+    const total = scored.reduce((a, b) => a + b, 0);
+    const flagged = FLAGS.some((_, i) => S.flags[i]);
+    let tier, cls, why;
+    if (flagged) { tier = "Pass"; cls = "red"; why = "A red flag is an automatic pass, whatever the score."; }
+    else if (scored.length < SC.length) { tier = "Keep scoring"; cls = "unknown"; why = `${SC.length - scored.length} tests left.`; }
+    else if (total >= 14) { tier = "Candidate"; cls = "green"; why = "Worth a full health check next. Candidate means “study closely”, not “buy”."; }
+    else if (total >= 10) { tier = "Watch"; cls = "yellow"; why = "Re-score it after next quarter's results."; }
+    else { tier = "Pass"; cls = "red"; why = "Write down why, so you can check later whether you were right."; }
+    $("#sc-tally").replaceChildren(h("span", { class: "big mono", text: `${total}/20` }), h("span", { class: "pill " + cls, text: tier }), h("span", { class: "small muted", style: "flex-basis:100%", text: why }));
+    $("#sc-ticker").value = S.scTicker || "";
+  }
+  $("#sc-ticker").addEventListener("input", e => { S.scTicker = e.target.value.toUpperCase().replace(/[^A-Z.\-]/g, ""); e.target.value = S.scTicker; save(); });
+  $("#sc-reset").addEventListener("click", () => { S.sc = {}; S.flags = {}; S.scTicker = ""; save(); renderScorecard(); });
+  $("#sc-research").addEventListener("click", e => { if (S.scTicker) { e.preventDefault(); goResearch("stock", S.scTicker); } });
+  function renderStocksRoom() {
+    const ap = activeProfile(), P = PROFILES[ap.score];
+    const box = $("#stocks-room"); box.replaceChildren(
+      P.maxStock === 0
+        ? h("div", { class: "notice info" }, h("b", { text: `Your profile (${ap.score} · ${P.name}) keeps single stocks at 0%.` }), h("span", { text: "Everything below still works as a way to learn how to judge a company. Your index funds already own the companies you read about." }))
+        : h("div", { class: "notice info" }, h("b", { text: `Your profile (${ap.score} · ${P.name}) allows up to ${P.maxStock}% in single stocks.` }), h("span", { text: `At ${money(S.monthly)} a month that's at most ${money(S.monthly * P.maxStock / 100)} a month for stocks. Using less is fine.` })));
+  }
+
+  /* ---------- prompts (the same methods as the skills) ---------- */
+  const DISCLAIM = "This is for learning, not financial advice. Never tell me to buy or sell; explain what you find.";
+  const SOURCES_LIVE = "Use primary sources first: the latest 10-K and 10-Q on SEC EDGAR, the latest earnings release, then a named market-data site for price and estimates. Give the source and date of every number. Label each claim fact, estimate or opinion. If a number is not found, write \"not found\"; never guess.";
+  const SOURCES_MEM = "You cannot browse. Use what you know, and next to every number write \"from memory, as of\" your knowledge date. If you are unsure of a number, write \"not sure\" instead of guessing. Label each claim fact, estimate or opinion.";
+
+  function stockMethod(mode) {
+    const full = mode === "full";
+    return [
+      "Act like a careful analyst who took a solid financial accounting course, and explain like a patient teacher to someone new to investing.",
+      "0. Screen: NYSE or Nasdaq listed; market cap at least $2B; average daily volume at least 1M shares; price at least $5; public at least 12 months; not a SPAC or pre-revenue story. Say which test fails, if any.",
+      "A. Is the profit real? Cash conversion = operating cash flow / net income, trailing 12 months (above ~90% healthy, under 70% a warning). Free cash flow = operating cash flow - capital spending, and free cash flow after stock-based pay. Name any gap above 30% between GAAP and \"adjusted\" EPS." + (full ? " Share of pre-tax profit that is non-operating. One-time items." : ""),
+      "B. Balance sheet: receivables growth vs revenue growth (DSO up 10+ days is a warning); total debt, cash, debt due within 12 months vs cash, interest coverage; current ratio (green >= 1.5, red < 1.0); debt-to-equity (green <= 1, red > 2); profitable years out of the last 5; share count now vs 12 and 24 months ago and buybacks in dollars: is it shrinking, flat, or growing (dilution)?" + (full ? " Inventory and deferred revenue trends where they matter; goodwill as % of equity and any impairment; accounting choices that flatter profit." : "") + " Banks, insurers, utilities and REITs skip the current ratio and debt-to-equity.",
+      "C. Valuation: trailing P/E (GAAP); forward P/E = today's price / next-12-month EPS consensus (say GAAP or adjusted, and that it is an estimate); PEG = forward P/E / expected EPS growth % (1-2 normal for quality growth, above 3 = lots of good news priced in; if earnings are negative use price/sales). Compare with its own 5-year P/E range and 2-3 named peers. In one sentence: what growth does the price assume?" + (full ? " Value range: Method 1 = 3-year average EPS x low-to-mid of its own P/E range; Method 2 = simple 10-year DCF of free cash flow after stock pay, growth fading to 3%, discount rate at least 10%. If they differ by more than 2x, Method 2 sets the midpoint and confidence is low. Margin of safety = (midpoint - price) / midpoint. This is a rough range, not a target." : "") + " Cyclicals: a low P/E can mean peak earnings.",
+      full ? "D. Management: return on invested capital (operating income x 0.79 / (debt + equity - cash)); where the cash went in 12 months; guidance beat/met/missed for 4 quarters; gross and operating margin trend." : "",
+      "E. What could go wrong: red flags (going-concern language, restatement, auditor change, sudden CEO/CFO exit, regulator probe, one customer > 25% of revenue, guidance cut, cash conversion < 70% two quarters running, share count up > 5% a year, debt due in 12 months > cash, heavy insider selling, borrowing to fund buybacks). Three company-specific reasons the idea could be wrong. Bear case: the price if the forward P/E fell to the low end of its history or peers, with the arithmetic.",
+      "F. Verdict, exactly one word: \"Fits the checklist\" (screen passes, no Red in profit quality or balance sheet, at most one explained red flag, price not far above the value range); \"Watch\" (good business missing one thing; say what would change it); \"Avoid\" (Red in both profit quality and balance sheet, or two or more red flags); \"Not enough data\". Ties go to the more cautious word. None of these means buy. Label: Investment or Speculative. Scorecard green/yellow/red: Profit quality, Balance sheet, Valuation, Management, Red flags. Say whether owning it adds anything a total-market index fund (which already owns it if it is a US company) does not. Rules: a falling price is not a red flag and a rising one is not a green one; no price targets, stop-losses or timing."
+    ].filter(Boolean).join("\n");
+  }
+  function stockPrompt(t, mode, json) {
+    const base = `Do a ${mode === "full" ? "full health check" : "quick look"} of the company with ticker ${t}. ${DISCLAIM}\n\n${json ? SOURCES_MEM : SOURCES_LIVE}\n\nMethod:\n${stockMethod(mode)}`;
+    if (!json) return base + "\n\nWrite it in plain English: start with the verdict word and the headline numbers (forward P/E with basis, source and date; share count trend), then the scorecard, then each section briefly, then what would change the view, your confidence, and which numbers were estimates.";
+    return base + `\n\nReply with only one JSON object, no other text, in exactly this shape (keep every string short, plain English, under 280 characters):
+{"ticker":"${t}","company":"","knowledge_note":"how current your numbers are","business":"what it does in 1-2 sentences","moat":"its edge, or none","screen":{"passes":true,"note":""},"headline":[{"label":"Forward P/E","value":"","basis":"GAAP or adjusted, source, from memory as of"},{"label":"Trailing P/E","value":"","basis":""},{"label":"Share count, 12 months","value":"","basis":"shrinking / flat / growing"},{"label":"Free cash flow","value":"","basis":""}],"scorecard":[{"area":"Profit quality","rating":"green|yellow|red|unknown","why":""},{"area":"Balance sheet","rating":"","why":""},{"area":"Valuation","rating":"","why":""},{"area":"Management","rating":"","why":""},{"area":"Red flags","rating":"","why":""}],"red_flags":[""],"risks":["","",""],"bear_case":"","vs_index":"","verdict":"Fits the checklist|Watch|Avoid|Not enough data","label":"Investment|Speculative","what_would_change":"","confidence":"high|medium|low","verify":["3-5 specific things to check in the latest filing"]}
+If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note":"why"}.`;
+  }
+  function etfPrompt(t, json) {
+    const base = `Explain the ETF with ticker ${t} to someone new to investing, like a good librarian: what it owns, what it costs, and how it fits next to other funds. ${DISCLAIM}\n\n${json ? SOURCES_MEM : "Use the fund issuer's own page first (Vanguard, iShares, Schwab, SPDR), then the fact sheet or prospectus for anything unusual, then Morningstar or ETF.com. Give the source and date of every number."}\n\nCheck: 1) plain name in 6 words; 2) the index it tracks and number of holdings; 3) expense ratio and what it costs per year on $10,000; 4) net assets and inception date (under $100M or under 3 years old = closure risk); 5) share of the fund in its top 10 holdings (above 35% = concentrated, name them); 6) its role: core US stock, international, bonds, or a tilt (value, dividend, sector, theme); 7) warning labels: leveraged or inverse, options-income or buffer, single-stock, crypto, thematic with under 50 holdings, expense ratio above 0.50%; 8) 1-2 cheaper twins with their fees; 9) overlap: does a total-market fund like VTI already hold all of this?`;
+    if (!json) return base + "\n\nIf I give you my other funds and percentages, also check overlap, gaps (no international, no bonds for a short horizon), blended fee in dollars per year, and too many funds. Never call a fund good to buy; say what it is, what it costs and what job it does.\n\nMy other funds: [optional: list them with percentages]";
+    return base + `\n\nReply with only one JSON object, no other text (short plain-English strings):
+{"ticker":"${t}","name":"","plain_name":"","knowledge_note":"","tracks":"","holdings":"","expense_ratio":"","cost_per_10k":"","size_age":"","top10":"","role":"","warnings":[""],"twins":[""],"overlap":"","fit_note":"one sentence on what job it does in a simple portfolio","verify":["things to check on the issuer page"]}
+If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note":"why"}.`;
+  }
+  function ideasPrompt(theme, json) {
+    const base = `Find up to 3 publicly traded companies worth studying for this theme: ${theme}. This is a study list for learning, not a buy list. ${DISCLAIM}\n\n${json ? SOURCES_MEM : SOURCES_LIVE}\n\nOnly include companies that pass the screen: NYSE or Nasdaq, market cap at least $2B, average volume at least 1M shares, price at least $5, public at least 12 months. Look for: owners of a scarce input in a big spending wave; a small segment growing over 50% a year inside a profitable company; repeated guidance raises; multi-year contracts with large named customers. Ignore social-media hype.\n\nScore each 0-2 on these 10 tests (20 max): revenue growth (>25% and speeding up); proof of demand (signed backlog); gross margin (>40% and rising); cash (positive free cash flow); moat; room to grow 5-10x; management (owner-operator, meets guidance); dilution (share count flat or falling); price vs growth (reasonable, not at 12-month high); fit (adds something a total-market index fund does not). 14+ = Candidate, 10-13 = Watch, under 10 = Pass. Automatic Pass on any red flag: pre-revenue or tiny revenue with losses; going-concern language or repeated discounted share sales; guidance cut twice in 12 months; buzz mostly from social media; one customer over half of revenue without a long-term contract.\n\nRemind me that big winners are rare (about 4% of US stocks created all net stock-market gains, 1926-2016) and that the index fund already owns the US names.`;
+    if (!json) return base + "\n\nFor each name give: ticker and company; price today and VTI's price today (so I can track it); screen pass/fail; the 10 scores with a source and date for each; tier; a one-line idea; what would prove it wrong; forward P/E and share-count trend.";
+    return base + `\n\nReply with only one JSON object, no other text (short plain-English strings):
+{"theme":"","knowledge_note":"","names":[{"ticker":"","company":"","idea":"one line","score":0,"tier":"Candidate|Watch|Pass","lines":[{"test":"Revenue growth","points":0,"why":""}],"red_flags":[],"wrong_if":"what would prove it wrong"}],"caution":"one or two sentences"}`;
+  }
+  const LIB = [
+    { id: "profile", title: "Risk profile interview", what: "Claude walks you through readiness and risk one question at a time, then explains your profile and an example mix.",
+      text: () => `Act as a patient teacher, not an advisor. Interview me one question at a time to build an educational risk profile. ${DISCLAIM}\n\nFirst ask three readiness questions: emergency fund of 3-6 months? debt above ~8% interest? a retirement match I'm not fully taking? Explain why each matters, but let me decide.\n\nThen ask six questions, each scored 1-5: when I need the money (under 3 years, 3-5, 5-10, 10-20, 20+); what I'd do if $10,000 fell to $7,000 (sell all ... buy more); safety vs growth; income stability; experience; how much my life would change if this money halved.\n\nScore = round(average of the last five). Caps: under 3 years = stop, suggest savings, CDs or T-bills; 3-5 years = max 2; 5-10 years = max 3; \"sell everything\" = max 2. If answers conflict, use the lower number and say why.\n\nProfiles (stocks/bonds): 1 Conservative 30/70 (VTI 20, VXUS 10, BND 70); 2 Cautious 50/50 (VTI 35, VXUS 15, BND 50); 3 Balanced 70/30 (VTI 50, VXUS 20, BND 30, up to 5% single stocks); 4 Growth 90/10 (VTI 60, VXUS 30, BND 10, up to 10%); 5 Aggressive 100/0 (VTI 70, VXUS 30, up to 20%). Single stocks come out of VTI. Show the mix in dollars for my monthly amount, and what a 2008-style year could look like (roughly -15%, -22%, -32%, -43%, -50%; history, not a forecast). Mention same-job funds (ITOT/SCHB, IXUS, AGG).\n\nMy monthly amount: [$]` },
+    { id: "etf", title: "ETF lookup and mix check", what: "What a fund owns, what it costs, warning labels, cheaper twins, and overlap with your other funds.", text: () => etfPrompt("[TICKER]", false) },
+    { id: "quick", title: "Company quick look", what: "A 10-minute health check: is the profit real, is the balance sheet sound, is the price sensible, what could go wrong.", text: () => stockPrompt("[TICKER]", "quick", false) },
+    { id: "full", title: "Full company health check", what: "The complete method, including a value range and margin of safety. Use before you'd ever own a stock.", text: () => stockPrompt("[TICKER]", "full", false) },
+    { id: "ideas", title: "Find names to study", what: "Up to 3 companies for a theme, each scored on the 20-point scorecard with red flags. A study list, never a buy list.", text: () => ideasPrompt("[THEME, e.g. power for data centers]", false) },
+    { id: "checkup", title: "Monthly check-up", what: "A calm review: you vs the same money in VTI, drift from your target, where the next deposit should go, health checks due.",
+      text: () => `Give me a calm monthly check-up of my portfolio. The default answer is \"nothing to do\". ${DISCLAIM}\n\nLook up today's prices (name the source and time). Then: 1) value, money put in, gain or loss in $ and %; 2) what the same deposits on the same dates in VTI would be worth now, and say plainly if I'm behind; 3) my stock/bond/single-stock split vs my target, flag anything more than 5 points off; 4) which fund my next deposit should go to so the gap closes with new money (selling to rebalance only if new money can't fix it in about 3 months, and mention taxes: gains held a year or less are taxed as income in a taxable US account); 5) each single stock vs the same dollars in VTI on the same day; 6) any stock above 5% of the whole portfolio; 7) blended fee in dollars a year; 8) any stock that reported earnings since I last checked it; 9) any stock down 35%+ from cost: has the business changed, or only the price? Never suggest selling out of fear or buying because something is hot.\n\nMy target profile: [1-5, or the split]\nMy holdings (ticker, shares or $, cost, date bought):\n[...]\nTotal I've put in: [$]` }
+  ];
+  function copyText(text, msgEl, ta) {
+    const ok = () => { if (msgEl) { msgEl.textContent = "Copied. Now open Claude and paste it into a new chat.";setTimeout(() => { msgEl.textContent = ""; }, 3500); } };
+    const fallback = () => { if (ta) { ta.hidden = false; ta.focus(); ta.select(); } if (msgEl) msgEl.textContent = "Select the text and copy it with your keyboard."; };
+    try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+  }
+  function renderPrompts() {
+    const list = $("#prompt-list"); list.replaceChildren();
+    LIB.forEach(p => {
+      const ta = h("textarea", { id: "prompt-" + p.id, readonly: true, rows: "9", "aria-label": p.title + " prompt" }); ta.value = p.text();
+      const msg = h("span", { class: "small muted", "aria-live": "polite" });
+      list.append(h("div", { class: "panel prompt" }, h("h3", { text: p.title }), h("p", { class: "small muted", text: p.what }),
+        h("div", { class: "row" }, h("button", { class: "btn small primary", type: "button", text: "Copy prompt", onclick: () => copyText(ta.value, msg, null) }), msg),
+        h("details", { class: "prompt-d" }, h("summary", { text: "Read the prompt" }), ta)));
+    });
+  }
+
+  /* ---------- research ---------- */
+  let kind = "stock", sample = null, ctl = null;
+  function setKind(k) {
+    kind = k;
+    $$("#r-kind button").forEach(b => { const on = b.dataset.kind === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+    $("#r-ticker-l").hidden = k === "ideas";
+    $("#r-theme-l").hidden = k !== "ideas";
+    $("#r-mode-l").hidden = k !== "stock";
+    $("#r-ticker").placeholder = k === "etf" ? "e.g. VTI" : "e.g. COST";
+  }
+  $$("#r-kind button").forEach(b => b.addEventListener("click", () => setKind(b.dataset.kind)));
+  function goResearch(k, t) { setKind(k); $("#r-ticker").value = t; location.hash = "#research"; }
+  const cleanTicker = v => str(v).toUpperCase().replace(/[^A-Z.\-]/g, "").slice(0, 10);
+  $("#r-ticker").addEventListener("input", e => { const c = cleanTicker(e.target.value); if (c !== e.target.value) e.target.value = c; });
+  function currentPrompt(json) {
+    if (kind === "ideas") { const th = $("#r-theme").value.trim().slice(0, 80); return th ? ideasPrompt(th, json) : null; }
+    const t = cleanTicker($("#r-ticker").value); if (!t) return null;
+    return kind === "etf" ? etfPrompt(t, json) : stockPrompt(t, $("#r-mode").value, json);
+  }
+  $("#r-copy").addEventListener("click", () => {
+    const p = currentPrompt(false);
+    if (!p) { $("#r-copy-msg").textContent = kind === "ideas" ? "Type a theme first." : "Type a ticker first."; return; }
+    copyText(p, $("#r-copy-msg"), null);
+  });
+
+  const out = $("#r-out");
+  const pill = r => { const k = ["green", "yellow", "red"].includes(str(r).toLowerCase()) ? str(r).toLowerCase() : "unknown"; return h("span", { class: "pill " + k, text: { green: "Green", yellow: "Yellow", red: "Red", unknown: "Unknown" }[k] }); };
+  const verdictCls = v => ({ "fits the checklist": "green", "watch": "yellow", "avoid": "red" })[str(v).toLowerCase()] || "unknown";
+  const list = (items) => { const xs = arr(items).map(str).filter(Boolean); return xs.length ? h("ul", { class: "clean" }, xs.map(x => h("li", { text: x }))) : h("p", { class: "muted small", text: "None noted." }); };
+  const memNote = n => h("div", { class: "notice warn small" }, h("b", { text: "From Claude's memory, not live data." }), h("span", { text: (n ? str(n) + " " : "") + "Check every number against the latest filing or fund page before relying on it. For live numbers, use “Copy prompt for a Claude chat” with web search on." }));
+
+  function renderStock(d) {
+    out.replaceChildren(
+      h("div", { class: "card" },
+        h("div", { class: "row", style: "justify-content:space-between" }, h("div", null, h("span", { class: "tk", style: "font-size:20px", text: str(d.ticker) }), " ", h("span", { class: "muted", text: str(d.company) })), h("span", { class: "pill " + (d.screen && d.screen.passes ? "green" : "red"), text: d.screen && d.screen.passes ? "Passes the screen" : "Outside the screen" })),
+        h("div", { class: "verdict" }, h("span", { class: "word", text: str(d.verdict) || "No verdict" }), h("span", { class: "pill " + verdictCls(d.verdict), text: str(d.label) || "" }), h("span", { class: "small muted", text: "Confidence: " + (str(d.confidence) || "not given") })),
+        d.screen && d.screen.note ? h("p", { class: "small muted", text: str(d.screen.note) }) : null,
+        h("p", { text: str(d.business) }),
+        d.moat ? h("p", { class: "small" }, h("b", { text: "Edge: " }), str(d.moat)) : null,
+        h("div", { class: "headline" }, arr(d.headline).map(x => h("div", null, h("span", { class: "b", text: str(x.label) }), h("span", { class: "v", text: str(x.value) || "not sure" }), h("span", { class: "b", text: str(x.basis) }))))),
+      memNote(d.knowledge_note),
+      h("div", { class: "card" }, h("h3", { text: "Scorecard" }), h("div", { class: "sclist" }, arr(d.scorecard).map(s => h("div", null, h("b", { text: str(s.area) }), pill(s.rating), h("span", { class: "small", text: str(s.why) }))))),
+      h("div", { class: "grid2" },
+        h("div", { class: "card" }, h("h3", { text: "Three ways this could be wrong" }), list(d.risks), d.bear_case ? h("p", { class: "small" }, h("b", { text: "Bear case: " }), str(d.bear_case)) : null),
+        h("div", { class: "card" }, h("h3", { text: "Red flags" }), list(d.red_flags))),
+      h("div", { class: "grid2" },
+        h("div", { class: "card" }, h("h3", { text: "What would change the view" }), h("p", { class: "small", text: str(d.what_would_change) || "Not given." }), d.vs_index ? h("p", { class: "small" }, h("b", { text: "Versus an index fund: " }), str(d.vs_index)) : null),
+        h("div", { class: "card" }, h("h3", { text: "Check these yourself" }), list(d.verify))),
+      h("div", { class: "row" }, h("a", { class: "btn small", href: "#stocks", text: "Score it on the 20-point scorecard", onclick: () => { S.scTicker = str(d.ticker); save(); } }))
+    );
+  }
+  function renderEtf(d) {
+    const dl = (pairs) => h("dl", { class: "gloss", style: "grid-template-columns:repeat(auto-fit,minmax(220px,1fr))" }, pairs.filter(p => p[1]).map(([k, v]) => h("div", null, h("dt", { text: k }), h("dd", { text: str(v) }))));
+    const warns = arr(d.warnings).map(str).filter(Boolean);
+    out.replaceChildren(
+      h("div", { class: "card" },
+        h("div", null, h("span", { class: "tk", style: "font-size:20px", text: str(d.ticker) }), " ", h("span", { class: "muted", text: str(d.name) })),
+        h("h3", { text: str(d.plain_name) }),
+        warns.length ? h("div", { class: "notice bad small" }, h("b", { text: "Warning labels" }), warns.map(w => h("span", { text: w }))) : h("span", { class: "pill green", text: "No warning labels found" }),
+        dl([["Tracks", d.tracks], ["Holdings", d.holdings], ["Fee", d.expense_ratio], ["Cost per $10,000 a year", d.cost_per_10k], ["Size and age", d.size_age], ["Top 10 holdings", d.top10], ["Role", d.role], ["Overlap", d.overlap]]),
+        d.fit_note ? h("p", { text: str(d.fit_note) }) : null),
+      memNote(d.knowledge_note),
+      h("div", { class: "grid2" }, h("div", { class: "card" }, h("h3", { text: "Cheaper or similar twins" }), list(d.twins)), h("div", { class: "card" }, h("h3", { text: "Check these on the fund page" }), list(d.verify))));
+  }
+  function renderIdeas(d) {
+    const names = arr(d.names);
+    out.replaceChildren(
+      h("div", { class: "notice info" }, h("b", { text: "A study list, not a buy list." }), h("span", { text: str(d.caution) || "Most names found this way will be average. The index fund already owns the US ones." })),
+      memNote(d.knowledge_note),
+      ...names.map(n => h("div", { class: "card" },
+        h("div", { class: "row", style: "justify-content:space-between" }, h("div", null, h("span", { class: "tk", style: "font-size:18px", text: str(n.ticker) }), " ", h("span", { class: "muted", text: str(n.company) })),
+          h("div", { class: "row" }, h("span", { class: "mono", text: `${Number(n.score) || 0}/20` }), h("span", { class: "pill " + ({ candidate: "green", watch: "yellow", pass: "red" }[str(n.tier).toLowerCase()] || "unknown"), text: str(n.tier) }))),
+        h("p", { text: str(n.idea) }),
+        h("details", null, h("summary", { class: "small", style: "cursor:pointer;color:var(--accent)", text: "See the 10 scores" }),
+          h("div", { class: "tablewrap" }, h("table", null, h("tbody", null, arr(n.lines).map(l => h("tr", null, h("td", { text: str(l.test) }), h("td", { class: "num", text: str(l.points) }), h("td", { class: "small", text: str(l.why) }))))))),
+        arr(n.red_flags).length ? h("div", { class: "notice bad small" }, h("b", { text: "Red flags" }), arr(n.red_flags).map(f => h("span", { text: str(f) }))) : null,
+        h("p", { class: "small" }, h("b", { text: "Wrong if: " }), str(n.wrong_if)),
+        h("div", { class: "row" }, h("button", { class: "btn small", type: "button", text: `Health-check ${str(n.ticker)}`, onclick: () => { goResearch("stock", cleanTicker(n.ticker)); window.scrollTo(0, 0); } })))));
+    if (!names.length) out.append(h("p", { class: "muted", text: "No names came back. Try a broader theme." }));
+  }
+  const ERR = { not_granted: "Claude isn't allowed on this page. Use “Copy prompt” instead.", sampling_disabled: "Claude isn't available on this account. Use “Copy prompt” instead.",
+    rate_limited: "Too many requests right now. Wait a minute and try again.", session_expired: "Sign in to Claude again, then retry.", refused: "Claude declined this request. Try different wording.",
+    invalid_json: "The answer came back in the wrong shape. Try again.", empty_completion: "No answer came back. Try again.", upstream_error: "The connection dropped. Try again." };
+
+  $("#r-run").addEventListener("click", async () => {
+    const p = currentPrompt(true);
+    if (!p) { $("#r-copy-msg").textContent = kind === "ideas" ? "Type a theme first." : "Type a ticker first."; return; }
+    if (ctl) ctl.abort();
+    ctl = new AbortController();
+    const myKind = kind;
+    $("#r-run").disabled = true; $("#r-stop").hidden = false;
+    out.replaceChildren(h("div", { class: "card" }, h("div", { class: "thinking" }, h("i"), h("span", { id: "r-status", text: "Claude is working through the checklist. This takes 30 to 90 seconds." }))));
+    try {
+      const d = await sample.json(p, { signal: ctl.signal, modelTier: myKind === "stock" && $("#r-mode").value === "full" ? "complex" : "default",
+        onText: () => { const s = $("#r-status"); if (s) s.textContent = "Writing up the results..."; } });
+      if (!d || typeof d !== "object") throw { code: "invalid_json" };
+      if (d.unknown) { out.replaceChildren(h("div", { class: "notice warn" }, h("b", { text: "Claude didn't recognize that ticker." }), h("span", { text: str(d.note) }))); return; }
+      if (myKind === "stock") renderStock(d); else if (myKind === "etf") renderEtf(d); else renderIdeas(d);
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "cancelled") { out.replaceChildren(h("p", { class: "muted", text: "Stopped." })); }
+      else {
+        out.replaceChildren(h("div", { class: "notice bad" }, h("b", { text: ERR[code] || ERR.upstream_error }), e && e.text && code === "invalid_json" ? h("div", { class: "raw", text: str(e.text).slice(0, 4000) }) : null));
+        if (code === "not_granted" || code === "sampling_disabled" || code === "not_declared" || code === "capability_disabled" || code === "capability_removed") { $("#r-run").hidden = true; }
+      }
+    } finally { $("#r-run").disabled = false; $("#r-stop").hidden = true; ctl = null; }
+  });
+  $("#r-stop").addEventListener("click", () => { if (ctl) ctl.abort(); });
+
+  /* ---------- glossary ---------- */
+  const GLOSS = [
+    ["ETF", "Exchange-traded fund. One ticker that holds many stocks or bonds, bought like a single stock."],
+    ["Index fund", "A fund that copies a list (an index) instead of picking. Cheap, and hard to beat over time."],
+    ["Expense ratio (fee)", "What a fund charges each year, as a % of your money. 0.03% is $3 a year per $10,000."],
+    ["Stocks vs bonds", "Stocks are small pieces of companies: higher growth, bigger drops. Bonds are loans: steadier, lower return."],
+    ["Diversification", "Owning many things so one failure doesn't sink you. VTI alone holds about 3,500 companies."],
+    ["Rebalancing", "Bringing your mix back to its target, ideally by sending new money to the part that's behind."],
+    ["Market cap", "What the whole company is worth on the stock market: share price times number of shares."],
+    ["Revenue", "Money from sales, before costs."],
+    ["Gross margin", "The share of each sales dollar left after the direct cost of making the product."],
+    ["Free cash flow", "Cash the business makes after paying for its equipment and buildings. Harder to fake than profit."],
+    ["Cash conversion", "Cash from operations divided by profit. Near 100% means the profit is backed by real cash."],
+    ["Stock-based pay", "Paying staff in new shares. Not cash, but a real cost: it shrinks your slice."],
+    ["Dilution", "The share count growing, so each share owns less of the company."],
+    ["Buyback", "The company buying its own shares, so each remaining share owns more."],
+    ["P/E ratio", "Price divided by a year of earnings per share. How many years of today's profit you pay for."],
+    ["Forward P/E", "Price divided by next year's expected earnings. An estimate, not a fact."],
+    ["PEG", "Forward P/E divided by expected growth. Around 1 to 2 is normal for a growing, quality company."],
+    ["GAAP vs adjusted", "GAAP is the official accounting. “Adjusted” is the company's own version, usually leaving out some costs."],
+    ["10-K and 10-Q", "The yearly and quarterly reports every US public company files with the SEC. The primary source."],
+    ["Guidance", "What the company says it expects to earn or sell next quarter or year."],
+    ["Moat", "A lasting edge that keeps competitors out: brand, patents, switching costs, scale, a network."],
+    ["Margin of safety", "How far the price sits below a careful estimate of value. A cushion for being wrong."],
+    ["Drawdown", "A drop from a high point. A 50% drawdown needs a 100% gain to get back."],
+    ["Dollar-cost averaging", "Putting in the same amount on a fixed schedule, whatever the market is doing."]
+  ];
+  $("#gloss").append(...GLOSS.map(([t, d]) => h("div", null, h("dt", { text: t }), h("dd", { text: d }))));
+
+  /* ---------- boot ---------- */
+  renderQuiz(); renderScorecard(); renderPrompts(); setKind("stock"); route();
+  (async () => {
+    try {
+      if (window.claude && typeof window.claude.use === "function") sample = await window.claude.use("sample");
+    } catch (e) { sample = null; }
+    if (sample) { $("#r-run").hidden = false; }
+    else { $("#r-note").replaceChildren(h("span", null, h("b", { text: "How research works here: " }), "tap “Copy prompt”, then “Open Claude”, and paste it into a new chat with web search turned on. You get live numbers with sources.")); }
+  })();
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
