@@ -369,6 +369,19 @@ footer .wrap { display: grid; gap: 6px; }
     <div class="panel sunk"><div class="tally" id="sc-tally" aria-live="polite"></div></div>
     <div class="row"><button class="btn small" id="sc-reset" type="button">Clear scorecard</button><a class="btn small" href="#research" id="sc-research">Research this company</a></div>
   </div>
+  <div class="panel" id="cash-screen">
+    <h3>A different idea: companies worth less than their cash</h3>
+    <p class="small">Some small companies trade for less than the cash in their bank account. If a company is worth $50M on the stock market but holds $80M in cash after paying everything it owes, you seem to get the business for free. It happens most after crashes, usually in small biotech companies.</p>
+    <ul class="clean">
+      <li><b>Count the cash honestly.</b> Cash plus short-term investments, minus <i>everything</i> the company owes, not just its loans. That's net cash.</li>
+      <li><b>Count the burn.</b> A company with $60M in cash that spends $30M a year is not cheap for long. Cash runway = net cash ÷ spending per quarter.</li>
+      <li><b>The cash isn't yours.</b> Management decides how to spend it, and usually spends it on more trials or a merger, not on paying shareholders back.</li>
+      <li><b>Leave out banks and insurers.</b> Their "cash" belongs to customers. Also check the company reports in US dollars, or the comparison is meaningless.</li>
+      <li><b>Remember survivorship bias.</b> The stories you hear are the few that went up 5 to 10 times, not the many that ran out of money.</li>
+    </ul>
+    <div class="notice warn small"><b>These almost never pass the screen above.</b><span>They are small, thinly traded and often under $5. Treat this as a way to learn how to read a balance sheet, not as a shopping list.</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="cash-research">Check a company's cash</button></div>
+  </div>
 </section>
 
 <!-- RESEARCH -->
@@ -379,6 +392,7 @@ footer .wrap { display: grid; gap: 6px; }
       <button type="button" data-kind="stock" class="on" role="tab">Check a company</button>
       <button type="button" data-kind="etf" role="tab">Look up an ETF</button>
       <button type="button" data-kind="ideas" role="tab">Find names to study</button>
+      <button type="button" data-kind="cash" role="tab">Worth less than its cash?</button>
     </div>
     <div class="row" id="r-inputs">
       <label class="f" for="r-ticker" id="r-ticker-l">Ticker<input type="text" id="r-ticker" maxlength="10" placeholder="e.g. COST" style="width:160px;text-transform:uppercase"></label>
@@ -735,12 +749,28 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
     return base + `\n\nReply with only one JSON object, no other text (short plain-English strings):
 {"theme":"","knowledge_note":"","names":[{"ticker":"","company":"","idea":"one line","score":0,"tier":"Candidate|Watch|Pass","lines":[{"test":"Revenue growth","points":0,"why":""}],"red_flags":[],"wrong_if":"what would prove it wrong"}],"caution":"one or two sentences"}`;
   }
+  function cashPrompt(t, json) {
+    const base = `Check whether the company with ticker ${t} trades for less than its net cash, and whether that is a real bargain or a trap. Explain like a patient teacher to someone new to investing. ${DISCLAIM}\n\n${json ? SOURCES_MEM : SOURCES_LIVE}\n\nMethod:
+1. Is this even the right kind of company? Say no if it is a bank, insurer, broker, lender, real estate or mortgage trust, closed-end fund, SPAC or cash shell (their cash is not really the shareholders'), or if it reports in a currency other than US dollars (then convert before comparing, and say so).
+2. Net cash from the latest 10-Q or 10-K: cash and equivalents + short-term marketable securities (+ long-term ones only if they are government or investment-grade bonds) - total liabilities (all of them, not just debt). Show each number with its source and date.
+3. Real share count: common shares on the latest filing's cover + pre-funded warrants + any shares sold since. Market cap = that count x today's price.
+4. Price vs cash: market cap / net cash. 1.00 or less means the market values the company at or below its cash.
+5. Cash burn and runway: average quarterly operating cash flow over the last 4 quarters. Runway in quarters = net cash / quarterly burn. Under 6 quarters is a warning. Also: cash left after one more year of burn, compared with today's market cap.
+6. Red flags: going-concern warning, restatement, exchange deficiency notice, a big share sale or reverse merger, cash mostly held in mainland China or Hong Kong, a one-day jump of 30% or more in the last month.
+7. What will the cash be spent on? Main programs or products, the next big event (trial data, approval decision) and its date, and whether management has said it will return cash, sell the company or keep spending.
+8. Verdict, exactly one word: "Below cash" (ratio 1.00 or less, 6+ quarters of runway, no red flags), "Cash trap" (below cash but short runway or a red flag), "Not below cash", or "Not enough data". Then say plainly that most below-cash companies do not end well, and that this kind of stock fails the usual size and trading-volume screen for beginners.`;
+    if (!json) return base + "\n\nWrite it in plain English: start with the verdict word and the three key numbers (market cap, net cash, runway in quarters), each with its source and date, then each step briefly, then three ways this could go wrong and what would change the view.";
+    return base + `\n\nReply with only one JSON object, no other text (short plain-English strings, under 280 characters each):
+{"ticker":"${t}","company":"","knowledge_note":"how current your numbers are","business":"what it does in 1-2 sentences","right_kind":{"ok":true,"note":""},"numbers":[{"label":"Market cap","value":"","basis":"source, from memory as of"},{"label":"Net cash","value":"","basis":""},{"label":"Market cap / net cash","value":"","basis":""},{"label":"Runway","value":"","basis":"quarters"},{"label":"Cash left after a year","value":"","basis":""}],"verdict":"Below cash|Cash trap|Not below cash|Not enough data","spend_on":"what the cash will go to, and the next big event","red_flags":[""],"risks":["three ways this could go wrong"],"what_would_change":"","verify":["numbers to check in the filing"]}
+If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note":"why"}.`;
+  }
   const LIB = [
     { id: "profile", title: "Risk profile interview", what: "Claude walks you through readiness and risk one question at a time, then explains your profile and an example mix.",
       text: () => `Act as a patient teacher, not an advisor. Interview me one question at a time to build an educational risk profile. ${DISCLAIM}\n\nFirst ask three readiness questions: emergency fund of 3-6 months? debt above ~8% interest? a retirement match I'm not fully taking? Explain why each matters, but let me decide.\n\nThen ask six questions, each scored 1-5: when I need the money (under 3 years, 3-5, 5-10, 10-20, 20+); what I'd do if $10,000 fell to $7,000 (sell all ... buy more); safety vs growth; income stability; experience; how much my life would change if this money halved.\n\nScore = round(average of the last five). Caps: under 3 years = stop, suggest savings, CDs or T-bills; 3-5 years = max 2; 5-10 years = max 3; \"sell everything\" = max 2. If answers conflict, use the lower number and say why.\n\nProfiles (stocks/bonds): 1 Conservative 30/70 (VTI 20, VXUS 10, BND 70); 2 Cautious 50/50 (VTI 35, VXUS 15, BND 50); 3 Balanced 70/30 (VTI 50, VXUS 20, BND 30, up to 5% single stocks); 4 Growth 90/10 (VTI 60, VXUS 30, BND 10, up to 10%); 5 Aggressive 100/0 (VTI 70, VXUS 30, up to 20%). Single stocks come out of VTI. Show the mix in dollars for my monthly amount, and what a 2008-style year could look like (roughly -15%, -22%, -32%, -43%, -50%; history, not a forecast). Mention same-job funds (ITOT/SCHB, IXUS, AGG).\n\nMy monthly amount: [$]` },
     { id: "etf", title: "ETF lookup and mix check", what: "What a fund owns, what it costs, warning labels, cheaper twins, and overlap with your other funds.", text: () => etfPrompt("[TICKER]", false) },
     { id: "quick", title: "Company quick look", what: "A 10-minute health check: is the profit real, is the balance sheet sound, is the price sensible, what could go wrong.", text: () => stockPrompt("[TICKER]", "quick", false) },
     { id: "full", title: "Full company health check", what: "The complete method, including a value range and margin of safety. Use before you'd ever own a stock.", text: () => stockPrompt("[TICKER]", "full", false) },
+    { id: "cash", title: "Worth less than its cash?", what: "Is the company priced below the cash it holds after all its debts, and is that a bargain or a trap? Net cash, cash burn, runway and red flags.", text: () => cashPrompt("[TICKER]", false) },
     { id: "ideas", title: "Find names to study", what: "Up to 3 companies for a theme, each scored on the 20-point scorecard with red flags. A study list, never a buy list.", text: () => ideasPrompt("[THEME, e.g. power for data centers]", false) },
     { id: "checkup", title: "Monthly check-up", what: "A calm review: you vs the same money in VTI, drift from your target, where the next deposit should go, health checks due.",
       text: () => `Give me a calm monthly check-up of my portfolio. The default answer is \"nothing to do\". ${DISCLAIM}\n\nLook up today's prices (name the source and time). Then: 1) value, money put in, gain or loss in $ and %; 2) what the same deposits on the same dates in VTI would be worth now, and say plainly if I'm behind; 3) my stock/bond/single-stock split vs my target, flag anything more than 5 points off; 4) which fund my next deposit should go to so the gap closes with new money (selling to rebalance only if new money can't fix it in about 3 months, and mention taxes: gains held a year or less are taxed as income in a taxable US account); 5) each single stock vs the same dollars in VTI on the same day; 6) any stock above 5% of the whole portfolio; 7) blended fee in dollars a year; 8) any stock that reported earnings since I last checked it; 9) any stock down 35%+ from cost: has the business changed, or only the price? Never suggest selling out of fear or buying because something is hot.\n\nMy target profile: [1-5, or the split]\nMy holdings (ticker, shares or $, cost, date bought):\n[...]\nTotal I've put in: [$]` }
@@ -769,7 +799,7 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
     $("#r-ticker-l").hidden = k === "ideas";
     $("#r-theme-l").hidden = k !== "ideas";
     $("#r-mode-l").hidden = k !== "stock";
-    $("#r-ticker").placeholder = k === "etf" ? "e.g. VTI" : "e.g. COST";
+    $("#r-ticker").placeholder = k === "etf" ? "e.g. VTI" : k === "cash" ? "e.g. a small biotech" : "e.g. COST";
   }
   $$("#r-kind button").forEach(b => b.addEventListener("click", () => setKind(b.dataset.kind)));
   function goResearch(k, t) { setKind(k); $("#r-ticker").value = t; location.hash = "#research"; }
@@ -778,7 +808,7 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
   function currentPrompt(json) {
     if (kind === "ideas") { const th = $("#r-theme").value.trim().slice(0, 80); return th ? ideasPrompt(th, json) : null; }
     const t = cleanTicker($("#r-ticker").value); if (!t) return null;
-    return kind === "etf" ? etfPrompt(t, json) : stockPrompt(t, $("#r-mode").value, json);
+    return kind === "etf" ? etfPrompt(t, json) : kind === "cash" ? cashPrompt(t, json) : stockPrompt(t, $("#r-mode").value, json);
   }
   $("#r-copy").addEventListener("click", () => {
     const p = currentPrompt(false);
@@ -841,6 +871,27 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
         h("div", { class: "row" }, h("button", { class: "btn small", type: "button", text: `Health-check ${str(n.ticker)}`, onclick: () => { goResearch("stock", cleanTicker(n.ticker)); window.scrollTo(0, 0); } })))));
     if (!names.length) out.append(h("p", { class: "muted", text: "No names came back. Try a broader theme." }));
   }
+  function renderCash(d) {
+    const v = str(d.verdict), cls = ({ "below cash": "green", "cash trap": "red", "not below cash": "yellow" })[v.toLowerCase()] || "unknown";
+    const rk = d.right_kind || {};
+    out.replaceChildren(
+      h("div", { class: "card" },
+        h("div", { class: "row", style: "justify-content:space-between" }, h("div", null, h("span", { class: "tk", style: "font-size:20px", text: str(d.ticker) }), " ", h("span", { class: "muted", text: str(d.company) })),
+          h("span", { class: "pill " + (rk.ok === false ? "red" : "green"), text: rk.ok === false ? "Wrong kind of company" : "Right kind of company" })),
+        h("div", { class: "verdict" }, h("span", { class: "word", text: v || "No verdict" }), h("span", { class: "pill " + cls, text: { green: "Green", yellow: "Yellow", red: "Red", unknown: "Unknown" }[cls] })),
+        rk.note ? h("p", { class: "small muted", text: str(rk.note) }) : null,
+        h("p", { text: str(d.business) }),
+        h("div", { class: "headline" }, arr(d.numbers).map(x => h("div", null, h("span", { class: "b", text: str(x.label) }), h("span", { class: "v", text: str(x.value) || "not sure" }), h("span", { class: "b", text: str(x.basis) }))))),
+      memNote(d.knowledge_note),
+      h("div", { class: "notice warn small" }, h("b", { text: "Most below-cash companies do not end well." }), h("span", { text: "They are small and risky, and they fail this guide's size and volume screen. Use this to learn how to read a balance sheet, not as a reason to buy." })),
+      h("div", { class: "card" }, h("h3", { text: "What the cash will be spent on" }), h("p", { class: "small", text: str(d.spend_on) || "Not given." })),
+      h("div", { class: "grid2" },
+        h("div", { class: "card" }, h("h3", { text: "Ways this could go wrong" }), list(d.risks)),
+        h("div", { class: "card" }, h("h3", { text: "Red flags" }), list(d.red_flags))),
+      h("div", { class: "grid2" },
+        h("div", { class: "card" }, h("h3", { text: "What would change the view" }), h("p", { class: "small", text: str(d.what_would_change) || "Not given." })),
+        h("div", { class: "card" }, h("h3", { text: "Check these yourself" }), list(d.verify))));
+  }
   const ERR = { not_granted: "Claude isn't allowed on this page. Use “Copy prompt” instead.", sampling_disabled: "Claude isn't available on this account. Use “Copy prompt” instead.",
     rate_limited: "Too many requests right now. Wait a minute and try again.", session_expired: "Sign in to Claude again, then retry.", refused: "Claude declined this request. Try different wording.",
     invalid_json: "The answer came back in the wrong shape. Try again.", empty_completion: "No answer came back. Try again.", upstream_error: "The connection dropped. Try again." };
@@ -858,7 +909,7 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
         onText: () => { const s = $("#r-status"); if (s) s.textContent = "Writing up the results..."; } });
       if (!d || typeof d !== "object") throw { code: "invalid_json" };
       if (d.unknown) { out.replaceChildren(h("div", { class: "notice warn" }, h("b", { text: "Claude didn't recognize that ticker." }), h("span", { text: str(d.note) }))); return; }
-      if (myKind === "stock") renderStock(d); else if (myKind === "etf") renderEtf(d); else renderIdeas(d);
+      if (myKind === "stock") renderStock(d); else if (myKind === "etf") renderEtf(d); else if (myKind === "cash") renderCash(d); else renderIdeas(d);
     } catch (e) {
       const code = e && e.code;
       if (code === "cancelled") { out.replaceChildren(h("p", { class: "muted", text: "Stopped." })); }
@@ -869,6 +920,8 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
     } finally { $("#r-run").disabled = false; $("#r-stop").hidden = true; ctl = null; }
   });
   $("#r-stop").addEventListener("click", () => { if (ctl) ctl.abort(); });
+
+  $("#cash-research").addEventListener("click", () => { goResearch("cash", ""); window.scrollTo(0, 0); });
 
   /* ---------- glossary ---------- */
   const GLOSS = [
@@ -893,6 +946,9 @@ If you do not recognize the ticker, return {"ticker":"${t}","unknown":true,"note
     ["10-K and 10-Q", "The yearly and quarterly reports every US public company files with the SEC. The primary source."],
     ["Guidance", "What the company says it expects to earn or sell next quarter or year."],
     ["Moat", "A lasting edge that keeps competitors out: brand, patents, switching costs, scale, a network."],
+    ["Net cash", "Cash and short-term investments minus everything the company owes. What would be left if it paid every bill today."],
+    ["Cash burn", "How much cash a company that isn't profitable yet spends each quarter."],
+    ["Cash runway", "Net cash divided by the cash burn: how many quarters the company can keep going before it needs more money."],
     ["Margin of safety", "How far the price sits below a careful estimate of value. A cushion for being wrong."],
     ["Drawdown", "A drop from a high point. A 50% drawdown needs a 100% gain to get back."],
     ["Dollar-cost averaging", "Putting in the same amount on a fixed schedule, whatever the market is doing."]
